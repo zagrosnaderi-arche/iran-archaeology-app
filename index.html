@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6b4c35" />
+  <link rel="manifest" href="manifest.json" />
+  <title>باستان‌شناسی ایران</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --primary: #6b4c35;
+      --accent: #5d6e53;
+      --text: #2a2420;
+      --muted: #6f665f;
+      --border: #e5ddd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, "Vazirmatn", Arial, sans-serif;
+      background: #e9e4dc;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 18px 15px;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.9; }
+    main { flex: 1; padding: 14px 14px 82px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      line-height: 1.7;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .tag {
+      display: inline-block;
+      background: #efe8de;
+      color: var(--primary);
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .title { font-weight: 700; font-size: 0.98rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.8rem; }
+    .detail {
+      display: none;
+      background: #fff9ee;
+      border: 1px solid #e2cfa9;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      line-height: 1.7;
+      font-size: 0.88rem;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .photo-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .photo-thumb {
+      width: 100%;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.8rem;
+      object-fit: cover;
+    }
+    .photo-cap { padding: 8px 10px; font-size: 0.82rem; font-weight: 700; }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+    }
+    .nav button {
+      border: 0;
+      background: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+    .nav button.active {
+      color: var(--primary);
+      background: #f3ede4;
+      font-weight: 700;
+    }
+    .err {
+      display: none;
+      background: #fdecec;
+      color: #8a1f1f;
+      border: 1px solid #f2b8b8;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      direction: ltr;
+      text-align: left;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>باستان‌شناسی ایران</h1>
+      <p>نسخه نهایی پایه — محوطه‌ها، دوره‌بندی، مقالات و گالری</p>
+    </header>
+    <main>
+      <div id="err" class="err"></div>
+      <div id="detail" class="detail"></div>
+      <div id="view"></div>
+    </main>
+    <nav class="nav">
+      <button class="active" data-tab="home">خانه</button>
+      <button data-tab="sites">محوطه‌ها</button>
+      <button data-tab="timeline">دوره‌بندی</button>
+      <button data-tab="articles">مقالات</button>
+      <button data-tab="gallery">گالری</button>
+    </nav>
+  </div>
+
+  <script>
+    const DB = {
+      sites: [
+        { name: "تخت جمشید (پارسه)", period: "تاریخی و اسلامی", region: "فارس", desc: "مجموعه تشریفاتی و کاخ‌های هخامنشی با کتیبه‌ها و نقش‌برجسته‌های شاخص." },
+        { name: "شوش", period: "مس‌سنگی تا تاریخی", region: "خوزستان", desc: "یکی از کهن‌ترین مراکز استقراری و اداری جنوب‌غربی ایران با توالی طولانی." },
+        { name: "سیلک", period: "نوسنگی تا آهن", region: "کاشان", desc: "محوطه شاخص فلات مرکزی ایران برای شناخت تحول سفال و استقرار." },
+        { name: "غار دربند / زاگرس", period: "پارینه‌سنگی", region: "زاگرس", desc: "نمونه شاخص برای بررسی زیستگاه‌های پارینه‌سنگی و ابزارسازی سنگی." }
+      ],
+      timeline: [
+        { name: "پارینه‌سنگی", period: "تا ~۱۲ هزار سال پیش", region: "سراسر ایران", desc: "شکار و گردآوری، ابزارهای سنگی و استقرار در غارها و پناهگاه‌ها." },
+        { name: "فراپارینه‌سنگی", period: "~۱۸ تا ۱۰ هزار سال پیش", region: "زاگرس و حواشی", desc: "دوره گذار و شکل‌گیری الگوهای تخصصی‌تر معیشتی." },
+        { name: "نوسنگی", period: "~۱۲ تا ۷ هزار سال پیش", region: "زاگرس و فلات", desc: "آغاز اهلی‌سازی، کشاورزی و نخستین روستاهای دائمی." },
+        { name: "مس‌سنگی", period: "~۷ تا ۵ هزار سال پیش", region: "فلات و خوزستان", desc: "گسترش سفال‌های منقوش و استفاده اولیه از مس." },
+        { name: "مفرغ", period: "~۵ تا ۳.۲ هزار سال پیش", region: "ایران", desc: "توسعه شهرنشینی، فلزکاری و شبکه‌های مبادله." },
+        { name: "آهن", period: "~۳.۲ تا ۲.۵ هزار سال پیش", region: "ایران", desc: "دژها، تحولات سیاسی منطقه‌ای و گسترش ابزار آهنی." },
+        { name: "تاریخی و اسلامی", period: "باستان متأخر تا سده‌های میانه", region: "ایران", desc: "امپراتوری‌ها، معماری شاخص و میراث اسلامی." }
+      ],
+      articles: [
+        { name: "مروری بر توالی پارینه‌سنگی در زاگرس", period: "مقاله", region: "فصلنامه پژوهشی", desc: "بررسی لایه‌های کلیدی و چالش‌های گاه‌نگاری." },
+        { name: "تداوم استقرار در دشت‌های خوزستان", period: "گزارش", region: "مطالعه منطقه‌ای", desc: "تحلیل الگوی سکونت از مس‌سنگی تا دوره تاریخی." }
+      ],
+      gallery: [
+        { title: "تخت جمشید (پارسه)", img: "", icon: "🏛️", color: "#6b4c35" },
+        { title: "سفال و لایه‌نگاری سیلک", img: "", icon: "🏺", color: "#5d6e53" },
+        { title: "توالی شوش", img: "", icon: "🧱", color: "#8c6239" },
+        { title: "چشم‌انداز زاگرس", img: "", icon: "⛰️", color: "#4e3625" }
+      ]
+    };
+
+    function showDetail(title, text) {
+      const el = document.getElementById("detail");
+      el.style.display = "block";
+      el.textContent = title + " — " + text;
+    }
+
+    function makeFallbackThumb(g) {
+      const div = document.createElement("div");
+      div.className = "photo-thumb";
+      div.style.background = g.color || "#6b4c35";
+      div.textContent = g.icon || "🏛️";
+      return div;
+    }
+
+    function render(tab) {
+      const view = document.getElementById("view");
+      document.getElementById("detail").style.display = "none";
+      view.textContent = "";
+
+      if (tab === "home") {
+        const hero = document.createElement("div");
+        hero.className = "hero";
+        hero.textContent = "خوش آمدید! این نسخه پایه اپلیکیشن باستان‌شناسی ایران است. از منوی پایین بین محوطه‌ها، دوره‌بندی، مقالات و گالری جابه‌جا شوید.";
+        view.appendChild(hero);
+        DB.sites.slice(0, 2).forEach(s => view.appendChild(makeCard(s)));
+        return;
+      }
+
+      if (tab === "gallery") {
+        const grid = document.createElement("div");
+        grid.className = "gallery";
+        DB.gallery.forEach(g => {
+          const box = document.createElement("div");
+          box.className = "photo-box";
+          let thumb;
+          if (g.img) {
+            thumb = document.createElement("img");
+            thumb.className = "photo-thumb";
+            thumb.src = g.img;
+            thumb.alt = g.title;
+            thumb.addEventListener("error", () => {
+              thumb.replaceWith(makeFallbackThumb(g));
+            }, { once: true });
+          } else {
+            thumb = makeFallbackThumb(g);
+          }
+          const cap = document.createElement("div");
+          cap.className = "photo-cap";
+          cap.textContent = g.title;
+          box.append(thumb, cap);
+          grid.appendChild(box);
+        });
+        view.appendChild(grid);
+        return;
+      }
+
+      (DB[tab] || []).forEach(item => view.appendChild(makeCard(item)));
+    }
+
+    function makeCard(item) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = item.period;
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = item.name;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = item.region;
+      card.append(tag, title, meta);
+      card.addEventListener("click", () => showDetail(item.name, item.desc));
+      return card;
+    }
+
+    try {
+      document.querySelectorAll(".nav button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          render(btn.dataset.tab);
+        });
+      });
+      render("home");
+    } catch (e) {
+      const err = document.getElementById("err");
+      err.style.display = "block";
+      err.textContent = String(e && e.stack ? e.stack : e);
+    }
+  </script>
+</body>
+</html>
